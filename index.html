@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>One Account, One Password | Interactive Prototype</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fff;
+      --page: #f3f2ee;
+      --ink: #232a31;
+      --muted: #525960;
+      --line: #c9cbd0;
+      --navy: #253e57;
+      --blue: #204f78;
+      --pale-blue: #eef2f6;
+      --green: #245c3e;
+      --alert: #8a3026;
+      color: var(--ink);
+      background: var(--page);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.5; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 2px solid #a55122; outline-offset: 3px; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: wait; opacity: .7; }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2, .brand { font-family: Georgia, "Times New Roman", serif; }
+    h1, h2 { color: #233446; line-height: 1.2; }
+    h1 { font-size: clamp(1.75rem, 3.8vw, 2.25rem); }
+    h2 { font-size: 1.2rem; }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .shell { max-width: 960px; width: calc(100% - 48px); margin-inline: auto; }
+    .masthead { background: var(--paper); border-top: 4px solid var(--navy); }
+    .masthead-inner {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-block: 12px;
+    }
+    .brand { color: #233446; font-size: clamp(1.15rem, 3.1vw, 1.65rem); font-weight: bold; line-height: 1.18; }
+    .reset {
+      background: transparent;
+      color: var(--blue);
+      border: 0;
+      padding: 6px 0 6px 6px;
+      font-size: .88rem;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      white-space: nowrap;
+    }
+    .reset:hover { color: var(--ink); }
+    .nav-bar { background: var(--navy); }
+    .navigation { display: flex; flex-wrap: wrap; }
+    .navigation button {
+      min-height: 43px;
+      padding: 9px 16px;
+      border: 0;
+      border-right: 1px solid #53677b;
+      border-bottom: 3px solid transparent;
+      border-radius: 0;
+      background: transparent;
+      color: #f7f8fa;
+      font-size: .9rem;
+      font-weight: bold;
+    }
+    .navigation button:first-child { border-left: 1px solid #53677b; }
+    .navigation button:hover { background: #354e67; }
+    .navigation button[aria-current="page"] { background: #354e67; border-bottom-color: #e6ecf2; }
+    .navigation button:focus-visible { outline-color: #fff; outline-offset: -5px; }
+    main.shell { padding: 30px 0 36px; }
+    .intro { margin-bottom: 21px; }
+    .intro p { color: var(--muted); margin-top: 7px; }
+    .overview {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+    .panel, .wizard { border: 1px solid var(--line); background: var(--paper); }
+    .panel-heading { padding: 10px 15px; border-bottom: 1px solid var(--line); background: var(--pale-blue); }
+    .panel-body { padding: 15px; }
+    .panel-body p { color: var(--muted); font-size: .9rem; }
+    .scan-actions, .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 13px; margin-top: 15px; }
+    .last-scan { color: var(--muted); font-size: .8rem; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 7px 12px;
+      border: 1px solid transparent;
+      border-radius: 2px;
+      font-size: .88rem;
+      font-weight: bold;
+      line-height: 1.25;
+      text-align: center;
+    }
+    .primary { color: var(--paper); background: var(--blue); border-color: #184166; }
+    .primary:hover:not(:disabled) { background: #173d61; }
+    .secondary { color: var(--blue); background: #f5f6f7; border-color: #a7afb8; }
+    .secondary:hover:not(:disabled) { background: #e8edf2; }
+    .setting-label { display: flex; align-items: flex-start; gap: 8px; font-size: .9rem; font-weight: bold; cursor: pointer; }
+    .setting-label input {
+      flex: none;
+      width: 16px;
+      height: 16px;
+      margin: 3px 0 0;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+    .settings .panel-body p { margin-top: 7px; }
+    .accounts { margin-top: 19px; }
+    .accounts-heading p { color: var(--muted); font-size: .86rem; margin-top: 4px; }
+    .account-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .9rem; }
+    .account-table th, .account-table td { text-align: left; padding: 10px 15px; vertical-align: middle; overflow-wrap: anywhere; }
+    .account-table thead th { color: #3b4650; font-size: .83rem; border-bottom: 1px solid var(--line); }
+    .account-table thead th:first-child { width: 45%; }
+    .account-table thead th:nth-child(2) { width: 31%; }
+    .account-table thead th:last-child, .account-table td:last-child { text-align: right; }
+    .account-row:nth-child(even) { background: #f8f8f7; }
+    .account-row + .account-row { border-top: 1px solid #e1e2e4; }
+    .account-name { font-size: .94rem; font-weight: bold; }
+    .account-capability { color: var(--muted); font-size: .8rem; margin-top: 1px; }
+    .account-status { color: var(--muted); font-size: .86rem; }
+    .account-status.good { color: var(--green); }
+    .account-status.warn { color: var(--alert); font-weight: bold; }
+    .account-action .button { min-height: 33px; font-size: .8rem; padding: 5px 8px; }
+    .wizard { max-width: 630px; padding: 20px; }
+    .steps { display: flex; flex-wrap: wrap; gap: 7px 20px; padding: 0 0 10px; margin: 0 0 18px; border-bottom: 1px solid var(--line); list-style: none; }
+    .steps li { color: var(--muted); font-size: .86rem; }
+    .steps li[aria-current="step"] { color: var(--navy); font-weight: bold; }
+    .steps li.done { color: var(--green); }
+    .wizard h2, dialog h2 { margin-bottom: 7px; }
+    .wizard p, dialog p { color: var(--muted); font-size: .92rem; }
+    .field { margin-top: 15px; max-width: 360px; }
+    .field label { display: block; font-size: .87rem; font-weight: bold; margin-bottom: 6px; }
+    .field input {
+      width: 100%;
+      min-width: 0;
+      min-height: 39px;
+      padding: 7px 9px;
+      border: 1px solid #9fa8b1;
+      border-radius: 2px;
+      color: var(--ink);
+      background: #fcfcfc;
+      font-family: monospace;
+    }
+    .wizard .signin-result {
+      margin-top: 14px;
+      border-left: 3px solid var(--green);
+      padding: 6px 9px;
+      background: #edf5ef;
+      color: var(--green);
+    }
+    dialog {
+      width: min(440px, calc(100% - 30px));
+      padding: 20px;
+      border: 1px solid #a6aeb8;
+      border-top: 4px solid var(--navy);
+      color: var(--ink);
+      background: var(--paper);
+    }
+    dialog::backdrop { background: #20263088; }
+    .site-footer { color: var(--muted); padding: 11px 0 24px; border-top: 1px solid var(--line); font-size: .8rem; }
+    @media (max-width: 580px) {
+      .shell { width: calc(100% - 28px); }
+      .masthead-inner { min-height: 58px; gap: 12px; }
+      .reset { font-size: .79rem; }
+      .navigation button { padding-inline: 12px; font-size: .86rem; }
+      main.shell { padding: 23px 0 27px; }
+      .overview { grid-template-columns: 1fr; gap: 12px; }
+      .panel-heading, .panel-body { padding-inline: 12px; }
+      .account-table th, .account-table td { padding-inline: 8px; }
+      .account-table thead th:first-child { width: 36%; }
+      .account-table thead th:nth-child(2) { width: 34%; }
+      .account-name { font-size: .86rem; }
+      .account-capability, .account-status { font-size: .78rem; }
+      .account-action .button { font-size: .75rem; }
+      .wizard { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <div class="brand">One Account, One Password</div>
+      <button class="reset" type="button" id="reset">Reset demo</button>
+    </div>
+  </header>
+
+  <div class="nav-bar">
+    <nav class="shell navigation" aria-label="Prototype">
+      <button type="button" data-view="health" aria-current="page">Password Health</button>
+      <button type="button" data-view="signup">Sign-up demo</button>
+    </nav>
+  </div>
+
+  <main class="shell">
+    <section id="health" aria-labelledby="health-title">
+      <div class="intro">
+        <h1 id="health-title" tabindex="-1">Password Health</h1>
+        <p>Find exposed passwords and see which accounts still need attention.</p>
+      </div>
+
+      <div class="overview">
+        <section class="panel" aria-labelledby="scan-title">
+          <h2 class="panel-heading" id="scan-title">Password check</h2>
+          <div class="panel-body">
+            <p>Check your saved demo passwords against the sample list of leaks.</p>
+            <div class="scan-actions">
+              <button type="button" class="button primary" id="scan">Scan saved passwords</button>
+              <span class="last-scan" id="last-scan"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel settings" aria-labelledby="settings-title">
+          <h2 class="panel-heading" id="settings-title">Scan preferences</h2>
+          <div class="panel-body">
+            <label class="setting-label" for="auto">
+              <input id="auto" type="checkbox" aria-describedby="auto-description">
+              Auto-update on supported sites
+            </label>
+            <p id="auto-description">Replace exposed passwords automatically on supported demo sites.</p>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel accounts" aria-labelledby="accounts-title">
+        <header class="panel-heading accounts-heading">
+          <h2 id="accounts-title">Saved accounts</h2>
+          <p id="scan-summary">Run a scan to check your three demo accounts.</p>
+        </header>
+        <table class="account-table" aria-labelledby="accounts-title">
+          <thead>
+            <tr><th scope="col">Account</th><th scope="col">Status</th><th scope="col">Action</th></tr>
+          </thead>
+          <tbody id="account-list"></tbody>
+        </table>
+        <template id="account-row">
+          <tr class="account-row">
+            <td>
+              <h3 class="account-name"></h3>
+              <p class="account-capability"></p>
+            </td>
+            <td><span class="account-status"></span></td>
+            <td class="account-action"></td>
+          </tr>
+        </template>
+      </section>
+    </section>
+
+    <section id="signup" aria-labelledby="signup-title" hidden>
+      <div class="intro">
+        <h1 id="signup-title" tabindex="-1">Sign-up demo</h1>
+        <p>Practise creating a unique password, saving it and using it again.</p>
+      </div>
+      <div class="wizard">
+        <ol class="steps" aria-label="Sign-up progress">
+          <li aria-current="step">1. Generate</li>
+          <li>2. Save</li>
+          <li>3. Autofill</li>
+        </ol>
+
+        <section data-step="0">
+          <h2 tabindex="-1">Create a practice account</h2>
+          <p>Generate a unique sample password for Practice Demo.</p>
+          <div class="controls">
+            <button type="button" class="button primary" id="generate">Generate a password</button>
+          </div>
+        </section>
+        <section data-step="1" hidden>
+          <h2 tabindex="-1">Save your password</h2>
+          <p>The password manager can fill it in the next time you sign in.</p>
+          <div class="field">
+            <label for="generated-password">Generated demo password</label>
+            <input id="generated-password" type="password" readonly autocomplete="off">
+          </div>
+          <div class="controls">
+            <button type="button" class="button primary" id="save">Save and continue</button>
+            <button type="button" class="button secondary" id="show-password" aria-controls="generated-password" aria-pressed="false">Show sample password</button>
+          </div>
+        </section>
+        <section data-step="2" hidden>
+          <h2 tabindex="-1">Unique password saved</h2>
+          <p>Try returning to your practice account using autofill.</p>
+          <div class="field">
+            <label for="login-password">Practice Demo password</label>
+            <input id="login-password" type="password" readonly autocomplete="off" placeholder="Use autofill">
+          </div>
+          <p id="signin-result" class="signin-result" role="status" hidden>Signed in. Practice Demo is now in your saved accounts.</p>
+          <div class="controls">
+            <button type="button" class="button primary" id="autofill">Try autofill</button>
+            <button type="button" class="button primary" id="signin" hidden>Sign in</button>
+            <button type="button" class="button secondary" data-view="health">View Password Health</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <div class="visually-hidden" id="announcement" role="status" aria-atomic="true"></div>
+  </main>
+
+  <footer class="shell site-footer">Prototype for the Consumer Behaviour project. All accounts and scan results are fictional.</footer>
+
+  <dialog id="change-dialog" aria-labelledby="change-title" aria-describedby="change-description">
+    <h2 id="change-title">Change sample password</h2>
+    <p id="change-description"></p>
+    <div class="field" id="replacement-field" hidden>
+      <label for="replacement">New demo password</label>
+      <input id="replacement" type="password" readonly autocomplete="off">
+    </div>
+    <div class="controls">
+      <button type="button" class="button primary" id="generate-replacement" autofocus>Generate replacement</button>
+      <button type="button" class="button primary" id="confirm-replacement" hidden>Confirm change</button>
+      <button type="button" class="button secondary" id="cancel-change">Cancel</button>
+    </div>
+  </dialog>
+
+  <script>
+    "use strict";
+
+    const byId = (id) => document.getElementById(id);
+    const scanButton = byId("scan");
+    const auto = byId("auto");
+    const list = byId("account-list");
+    const dialog = byId("change-dialog");
+    const replacement = byId("replacement");
+    const generatedPassword = byId("generated-password");
+    const loginPassword = byId("login-password");
+    const tabs = document.querySelectorAll(".navigation [data-view]");
+    const stepPanels = document.querySelectorAll("[data-step]");
+    const stepLabels = document.querySelectorAll(".steps li");
+
+    function initialAccounts() {
+      return [
+        { id: "campus", name: "Campus Demo", supportsAuto: true, exposed: true, update: "" },
+        { id: "study", name: "Study Demo", supportsAuto: false, exposed: true, update: "" },
+        { id: "library", name: "Library Demo", supportsAuto: false, exposed: false, update: "" }
+      ];
+    }
+
+    let accounts = initialAccounts();
+    let lastScan = null;
+    let scanTimer = null;
+    let activeAccount = null;
+    let changeTrigger = null;
+
+    function announce(message) {
+      byId("announcement").textContent = message;
+    }
+
+    function showView(name) {
+      for (const tab of tabs) {
+        if (tab.dataset.view === name) tab.setAttribute("aria-current", "page");
+        else tab.removeAttribute("aria-current");
+      }
+      byId("health").hidden = name !== "health";
+      byId("signup").hidden = name !== "signup";
+      byId(name + "-title").focus();
+    }
+
+    function accountStatus(account) {
+      if (!account.scanned) return { text: "Not scanned", tone: "" };
+      if (account.exposed) return { text: "Action needed", tone: "warn" };
+      if (account.update === "automatic") return { text: "Updated automatically", tone: "good" };
+      if (account.update === "manual") return { text: "Updated manually", tone: "good" };
+      return { text: "No match found", tone: "good" };
+    }
+
+    function renderAccounts() {
+      const rows = document.createDocumentFragment();
+      for (const account of accounts) {
+        const row = byId("account-row").content.cloneNode(true);
+        row.querySelector(".account-name").textContent = account.name;
+        row.querySelector(".account-capability").textContent =
+          account.supportsAuto ? "Automatic updates supported" : "Manual updates only";
+        const status = accountStatus(account);
+        const cell = row.querySelector(".account-status");
+        cell.textContent = status.text;
+        if (status.tone) cell.classList.add(status.tone);
+
+        if (account.scanned && account.exposed) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "button secondary";
+          button.textContent = "Change password";
+          button.setAttribute("aria-label", "Change password for " + account.name);
+          button.disabled = scanTimer !== null;
+          button.addEventListener("click", () => openChange(account, button));
+          row.querySelector(".account-action").append(button);
+        }
+        rows.append(row);
+      }
+      list.replaceChildren(rows);
+    }
+
+    function summary() {
+      const summaryText = byId("scan-summary");
+      if (!lastScan) {
+        summaryText.textContent = "Run a scan to check your " + accounts.length + " demo accounts.";
+        return;
+      }
+      const pending = accounts.filter((account) => account.scanned && account.exposed).length;
+      const updated = accounts.filter((account) => account.update).length;
+      summaryText.textContent = lastScan.count + " checked · " + updated + " updated · " + pending + " need attention";
+      byId("last-scan").textContent = "Last scan at " + lastScan.time;
+    }
+
+    function finishScan(autoEnabled) {
+      scanTimer = null;
+      let found = 0;
+      let updated = 0;
+      for (const account of accounts) {
+        account.scanned = true;
+        if (!account.exposed) continue;
+        found++;
+        if (autoEnabled && account.supportsAuto) {
+          updateAccount(account, "automatic", makeDemoPassword());
+          updated++;
+        }
+      }
+
+      lastScan = {
+        count: accounts.length,
+        time: new Intl.DateTimeFormat("en-IE", { hour: "2-digit", minute: "2-digit" }).format(new Date())
+      };
+      scanButton.disabled = false;
+      auto.disabled = false;
+      scanButton.textContent = "Scan again";
+      list.removeAttribute("aria-busy");
+      renderAccounts();
+      summary();
+      announce(
+        found
+          ? "Scan complete. " + found + " exposed, " + updated + " updated automatically, " + (found - updated) + " need attention."
+          : "Scan complete. No exposed passwords found in the mock data."
+      );
+    }
+
+    function startScan() {
+      if (scanTimer !== null) return;
+      const autoEnabled = auto.checked;
+      scanButton.disabled = true;
+      auto.disabled = true;
+      scanButton.textContent = "Scanning…";
+      list.setAttribute("aria-busy", "true");
+      announce("Scanning saved demo passwords.");
+      scanTimer = window.setTimeout(() => finishScan(autoEnabled), 650);
+      renderAccounts();
+    }
+
+    function makeDemoPassword() {
+      const bytes = new Uint8Array(8);
+      crypto.getRandomValues(bytes);
+      const token = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+      return "Demo-" + token + "!";
+    }
+
+    function updateAccount(account, method, password) {
+      account.password = password;
+      account.exposed = false;
+      account.update = method;
+    }
+
+    function openChange(account, button) {
+      activeAccount = account;
+      changeTrigger = button;
+      replacement.value = "";
+      byId("replacement-field").hidden = true;
+      byId("generate-replacement").hidden = false;
+      byId("confirm-replacement").hidden = true;
+      byId("change-title").textContent = "Change password for " + account.name;
+      byId("change-description").textContent = "You’re in " + account.name + "’s fictional account settings. Generate and confirm a replacement to finish.";
+      dialog.showModal();
+    }
+
+    function setStep(index) {
+      for (const [i, panel] of stepPanels.entries()) {
+        panel.hidden = i !== index;
+        stepLabels[i].classList.toggle("done", i < index);
+        if (i === index) stepLabels[i].setAttribute("aria-current", "step");
+        else stepLabels[i].removeAttribute("aria-current");
+      }
+    }
+
+    function resetDemo() {
+      window.clearTimeout(scanTimer);
+      scanTimer = null;
+      lastScan = null;
+      accounts = initialAccounts();
+      auto.checked = false;
+      auto.disabled = false;
+      scanButton.disabled = false;
+      scanButton.textContent = "Scan saved passwords";
+      byId("last-scan").textContent = "";
+      list.removeAttribute("aria-busy");
+      generatedPassword.value = "";
+      generatedPassword.type = "password";
+      byId("show-password").setAttribute("aria-pressed", "false");
+      byId("show-password").textContent = "Show sample password";
+      loginPassword.value = "";
+      byId("autofill").hidden = false;
+      byId("signin").hidden = true;
+      byId("signin-result").hidden = true;
+      setStep(0);
+      renderAccounts();
+      summary();
+      showView("health");
+      announce("Demo reset.");
+    }
+
+    for (const button of document.querySelectorAll("[data-view]")) {
+      button.addEventListener("click", () => showView(button.dataset.view));
+    }
+    byId("reset").addEventListener("click", resetDemo);
+    scanButton.addEventListener("click", startScan);
+
+    byId("generate-replacement").addEventListener("click", () => {
+      replacement.value = makeDemoPassword();
+      byId("replacement-field").hidden = false;
+      byId("generate-replacement").hidden = true;
+      byId("confirm-replacement").hidden = false;
+      byId("confirm-replacement").focus();
+    });
+    byId("confirm-replacement").addEventListener("click", () => {
+      if (!activeAccount || !replacement.value) return;
+      const name = activeAccount.name;
+      updateAccount(activeAccount, "manual", replacement.value);
+      dialog.close("updated");
+      renderAccounts();
+      summary();
+      scanButton.focus();
+      announce("Sample password updated for " + name + ".");
+    });
+    byId("cancel-change").addEventListener("click", () => dialog.close("cancelled"));
+    dialog.addEventListener("close", () => {
+      if (dialog.returnValue !== "updated") changeTrigger?.focus();
+      changeTrigger = null;
+      activeAccount = null;
+      replacement.value = "";
+      dialog.returnValue = "";
+    });
+
+    byId("generate").addEventListener("click", () => {
+      generatedPassword.value = makeDemoPassword();
+      setStep(1);
+      stepPanels[1].querySelector("h2").focus();
+    });
+    byId("show-password").addEventListener("click", (event) => {
+      const show = generatedPassword.type === "password";
+      generatedPassword.type = show ? "text" : "password";
+      event.currentTarget.setAttribute("aria-pressed", String(show));
+      event.currentTarget.textContent = show ? "Hide sample password" : "Show sample password";
+    });
+    byId("save").addEventListener("click", () => {
+      if (!generatedPassword.value) return;
+      accounts.push({ id: "signup", name: "Practice Demo", supportsAuto: false, exposed: false, update: "", password: generatedPassword.value });
+      renderAccounts();
+      summary();
+      setStep(2);
+      stepPanels[2].querySelector("h2").focus();
+    });
+    byId("autofill").addEventListener("click", () => {
+      const account = accounts.find((entry) => entry.id === "signup");
+      if (!account) return;
+      loginPassword.value = account.password;
+      byId("autofill").hidden = true;
+      byId("signin").hidden = false;
+      byId("signin").focus();
+      announce("Practice password filled.");
+    });
+    byId("signin").addEventListener("click", () => {
+      const account = accounts.find((entry) => entry.id === "signup");
+      if (!account || account.password !== loginPassword.value) return;
+      byId("signin").hidden = true;
+      byId("signin-result").hidden = false;
+      stepPanels[2].querySelector('[data-view="health"]').focus();
+    });
+
+    renderAccounts();
+  </script>
+</body>
+</html>
